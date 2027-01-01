@@ -45,11 +45,16 @@ class RolePermessionServiceProvider extends ServiceProvider
             __DIR__.'/../resources/views' => resource_path('views/vendor/role-permession'),
         ], 'role-permession-views');
 
+        $this->publishes([
+            __DIR__.'/../lang' => $this->app->langPath('vendor/role-permession'),
+        ], 'role-permession-lang');
+
         if (config('role-permession.load_migrations', true)) {
             $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
         }
 
         $this->loadViewsFrom(__DIR__.'/../resources/views', 'role-permession');
+        $this->loadTranslationsFrom(__DIR__.'/../lang', 'role-permession');
 
         if (config('role-permession.ui.enabled', true)) {
             $publishedRoutes = base_path('routes/role-permession.php');

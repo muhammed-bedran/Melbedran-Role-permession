@@ -55,14 +55,14 @@ class UserRoleController extends Controller
         $model = $this->userModel()::query()->findOrFail($user);
 
         if (! method_exists($model, 'roles')) {
-            abort(422, 'User model must use the HasRoles trait.');
+            abort(422, __('role-permession::messages.users.missing_trait'));
         }
 
         $model->roles()->sync($data['roles'] ?? []);
 
         return redirect()
             ->route(config('role-permession.ui.route_name_prefix', 'role-permession.').'users.index')
-            ->with('role_permession_success', 'User roles updated successfully.');
+            ->with('role_permession_success', __('role-permession::messages.users.updated'));
     }
 
     /** @return class-string<Model> */

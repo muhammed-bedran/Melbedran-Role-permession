@@ -23,7 +23,7 @@ class RoleController extends Controller
 
         return view('role-permession::roles.index', [
             'roles' => $roles,
-            'catalog' => $abilities->catalog(),
+            'catalog' => $abilities->translatedCatalog(),
         ]);
     }
 
@@ -32,23 +32,23 @@ class RoleController extends Controller
         Gate::authorize('roles.create');
 
         return view('role-permession::roles.create', [
-            'catalog' => $abilities->catalog(),
-            'grouped' => $this->groupAbilities($abilities->catalog()),
+            'catalog' => $abilities->translatedCatalog(),
+            'grouped' => $abilities->groupedCatalog(),
             'selected' => [],
         ]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, AbilityManager $abilities): RedirectResponse
     {
         Gate::authorize('roles.create');
 
-        $data = $this->validated($request);
+        $data = $this->validated($request, $abilities);
 
         Role::createWithAbilities($data);
 
         return redirect()
             ->route(config('role-permession.ui.route_name_prefix', 'role-permession.').'roles.index')
-            ->with('role_permession_success', 'Role created successfully.');
+            ->with('role_permession_success', __('role-permession::messages.roles.created'));
     }
 
     public function edit(Role $role, AbilityManager $abilities): View
@@ -63,23 +63,23 @@ class RoleController extends Controller
 
         return view('role-permession::roles.edit', [
             'role' => $role,
-            'catalog' => $abilities->catalog(),
-            'grouped' => $this->groupAbilities($abilities->catalog()),
+            'catalog' => $abilities->translatedCatalog(),
+            'grouped' => $abilities->groupedCatalog(),
             'selected' => $selected,
         ]);
     }
 
-    public function update(Request $request, Role $role): RedirectResponse
+    public function update(Request $request, Role $role, AbilityManager $abilities): RedirectResponse
     {
         Gate::authorize('roles.update');
 
-        $data = $this->validated($request);
+        $data = $this->validated($request, $abilities);
 
         $role->updateWithAbilities($data);
 
         return redirect()
             ->route(config('role-permession.ui.route_name_prefix', 'role-permession.').'roles.index')
-            ->with('role_permession_success', 'Role updated successfully.');
+            ->with('role_permession_success', __('role-permession::messages.roles.updated'));
     }
 
     public function destroy(Role $role): RedirectResponse
@@ -91,15 +91,15 @@ class RoleController extends Controller
 
         return redirect()
             ->route(config('role-permession.ui.route_name_prefix', 'role-permession.').'roles.index')
-            ->with('role_permession_success', 'Role deleted successfully.');
+            ->with('role_permession_success', __('role-permession::messages.roles.deleted'));
     }
 
     /**
      * @return array{name: string, abilities: array<string, string>}
      */
-    protected function validated(Request $request): array
+    protected function validated(Request $request, AbilityManager $abilities): array
     {
-        $catalog = array_keys(config('role-permession.abilities', []));
+        $catalog = $abilities->codes();
 
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
@@ -107,33 +107,14 @@ class RoleController extends Controller
             'abilities.*' => ['in:allow,deny,inherit'],
         ]);
 
-        $abilities = [];
+        $resolvedAbilities = [];
         foreach ($catalog as $code) {
-            $abilities[$code] = $data['abilities'][$code] ?? 'inherit';
+            $resolvedAbilities[$code] = $data['abilities'][$code] ?? 'inherit';
         }
 
         return [
             'name' => $data['name'],
-            'abilities' => $abilities,
+            'abilities' => $resolvedAbilities,
         ];
-    }
-
-    /**
-     * @param  array<string, string>  $catalog
-     * @return array<string, array<string, string>>
-     */
-    protected function groupAbilities(array $catalog): array
-    {
-        $grouped = [];
-
-        foreach ($catalog as $code => $label) {
-            $group = str_contains($code, '.')
-                ? str($code)->before('.')->headline()->toString()
-                : 'General';
-
-            $grouped[$group][$code] = $label;
-        }
-
-        return $grouped;
     }
 }

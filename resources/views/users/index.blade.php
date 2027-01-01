@@ -1,27 +1,36 @@
-@extends('role-permession::layouts.ui')
+@extends(config('role-permession.ui.layout_type', 'extends') === 'component'
+    ? 'role-permession::layouts.component-wrapper'
+    : 'role-permession::layouts.extends-wrapper')
 
-@section('title', 'Assign users')
+@section('rp_title', __('role-permession::messages.users.title'))
 
-@section('content')
+@section('rp_content')
     @php $namePrefix = config('role-permession.ui.route_name_prefix', 'role-permession.'); @endphp
 
     <div class="rp-card">
         <div class="rp-card-head">
-            <h1>Assign roles to users</h1>
+            <h1>{{ __('role-permession::messages.users.heading') }}</h1>
             <form method="GET" action="{{ route($namePrefix.'users.index') }}" class="rp-search">
-                <input type="search" name="q" value="{{ $q }}" placeholder="Search name or email">
-                <button type="submit" class="rp-btn rp-btn-secondary">Search</button>
+                <input
+                    type="search"
+                    name="q"
+                    value="{{ $q }}"
+                    placeholder="{{ __('role-permession::messages.users.search_placeholder') }}"
+                >
+                <button type="submit" class="rp-btn rp-btn-secondary">
+                    {{ __('role-permession::messages.actions.search') }}
+                </button>
             </form>
         </div>
 
         @if ($users->isEmpty())
-            <div class="rp-empty">No users found.</div>
+            <div class="rp-empty">{{ __('role-permession::messages.users.empty') }}</div>
         @else
             <table class="rp-table">
                 <thead>
                     <tr>
-                        <th>User</th>
-                        <th>Roles</th>
+                        <th>{{ __('role-permession::messages.users.user') }}</th>
+                        <th>{{ __('role-permession::messages.users.roles') }}</th>
                         <th></th>
                     </tr>
                 </thead>
@@ -47,10 +56,10 @@
                                                     value="{{ $role->id }}"
                                                     @checked($user->roles->contains('id', $role->id))
                                                 >
-                                                {{ $role->name }}
+                                                {{ $role->translatedName() }}
                                             </label>
                                         @empty
-                                            <span class="rp-chip">No roles yet</span>
+                                            <span class="rp-chip">{{ __('role-permession::messages.users.no_roles') }}</span>
                                         @endforelse
                                     </div>
                                 </form>
@@ -58,7 +67,7 @@
                             <td>
                                 @if ($roles->isNotEmpty())
                                     <button type="submit" form="user-roles-{{ $user->getKey() }}" class="rp-btn rp-btn-primary rp-btn-sm">
-                                        Save
+                                        {{ __('role-permession::messages.actions.save') }}
                                     </button>
                                 @endif
                             </td>

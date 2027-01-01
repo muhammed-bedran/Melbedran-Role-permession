@@ -29,6 +29,7 @@ class UninstallCommand extends Command
         $this->deleteDirectoryIfExists(app_path('Http/Controllers/RolePermession'), 'controllers');
         $this->deleteDirectoryIfExists(resource_path('js/vendor/melbedran-role-permession'), 'JS assets');
         $this->deleteDirectoryIfExists(resource_path('views/vendor/role-permession'), 'views');
+        $this->deleteDirectoryIfExists($this->laravel->langPath('vendor/role-permession'), 'translations');
         $this->deletePublishedMigrations();
 
         if ($this->option('drop-tables')) {

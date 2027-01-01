@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\Lang;
 
 class Role extends Model
 {
@@ -14,6 +15,23 @@ class Role extends Model
     public function getTable(): string
     {
         return Config::get('role-permession.tables.roles', 'roles');
+    }
+
+    public function translatedName(?string $locale = null): string
+    {
+        $locale = $locale ?: app()->getLocale();
+        $langRoles = Lang::get('role-permession::roles', [], $locale);
+
+        if (is_array($langRoles) && isset($langRoles[$this->name]) && is_string($langRoles[$this->name]) && $langRoles[$this->name] !== '') {
+            return $langRoles[$this->name];
+        }
+
+        return (string) $this->name;
+    }
+
+    public function getTranslatedNameAttribute(): string
+    {
+        return $this->translatedName();
     }
 
     public static function createWithAbilities(Request|array $request): static
