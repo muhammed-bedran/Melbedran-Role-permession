@@ -2,6 +2,7 @@
     $rpLayoutComponent = config('role-permession.ui.layout');
     $rpPageTitle = trim($__env->yieldContent('rp_title'));
     $rpHeaderSlot = config('role-permession.ui.header_slot');
+    $rpSection = config('role-permession.ui.section', 'content') ?: 'content';
 @endphp
 
 <x-dynamic-component :component="$rpLayoutComponent" :title="$rpPageTitle">
@@ -11,5 +12,5 @@
         </x-slot>
     @endif
 
-    @include('role-permession::partials.shell')
+    @yield($rpSection)
 </x-dynamic-component>

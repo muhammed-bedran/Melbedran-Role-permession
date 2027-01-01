@@ -1,10 +1,23 @@
-@extends(config('role-permession.ui.layout_type', 'extends') === 'component'
-    ? 'role-permession::layouts.component-wrapper'
-    : 'role-permession::layouts.extends-wrapper')
+@php
+    $rpPageTitle = __('role-permession::messages.roles.edit_title');
+    $rpLayoutType = config('role-permession.ui.layout_type', 'extends');
+    $rpLayout = $rpLayoutType === 'component'
+        ? 'role-permession::layouts.component-wrapper'
+        : config('role-permession.ui.layout', 'role-permession::layouts.ui');
+    $rpSection = config('role-permession.ui.section', 'content') ?: 'content';
+    $rpTitleSection = config('role-permession.ui.title_section', 'title');
+@endphp
 
-@section('rp_title', __('role-permession::messages.roles.edit_title'))
+@extends($rpLayout)
 
-@section('rp_content')
+@section('rp_title', $rpPageTitle)
+
+@if ($rpLayoutType !== 'component' && $rpTitleSection)
+    @section($rpTitleSection, $rpPageTitle)
+@endif
+
+@section($rpSection)
+    @include('role-permession::partials.frame-start')
     @php $namePrefix = config('role-permession.ui.route_name_prefix', 'role-permession.'); @endphp
 
     <div class="rp-card">
@@ -30,4 +43,5 @@
             </form>
         </div>
     </div>
+    @include('role-permession::partials.frame-end')
 @endsection

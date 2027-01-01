@@ -1,7 +1,14 @@
-@extends(config('role-permession.ui.layout', 'role-permession::layouts.ui'))
+@php
+    $rpLayout = config('role-permession.ui.layout', 'role-permession::layouts.ui');
+    $rpSection = config('role-permession.ui.section', 'content') ?: 'content';
+    $rpTitleSection = config('role-permession.ui.title_section', 'title');
+    $rpPageTitle = trim($__env->yieldContent('rp_title'));
+@endphp
 
-@if ($rpTitleSection = config('role-permession.ui.title_section', 'title'))
-    @section($rpTitleSection, trim($__env->yieldContent('rp_title')))
+@extends($rpLayout)
+
+@if ($rpTitleSection)
+    @section($rpTitleSection, $rpPageTitle)
 @endif
 
 @if (config('role-permession.ui.include_styles', true) && ($rpStylesStack = config('role-permession.ui.styles_stack')))
@@ -10,6 +17,6 @@
     @endpush
 @endif
 
-@section(config('role-permession.ui.section', 'content'))
+@section($rpSection)
     @include('role-permession::partials.shell')
 @endsection

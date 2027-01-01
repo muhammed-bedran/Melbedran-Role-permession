@@ -167,6 +167,20 @@ composer remove melbedran/role-permession
 
 Requires `auth` + `super_admin`, or abilities: `roles.view`, `roles.create`, `roles.update`, `roles.delete`, `users.view`, `users.create`, `users.update`, `users.delete`.
 
+Set `ui.layout` and every admin page extends that layout automatically, then fills `@section('content')` and `@section('title')` by default.
+
+If you publish the Blade views and want to point a page at your dashboard yourself, use the same section names your layout yields:
+
+```blade
+@extends('layouts.dashboard.index')
+
+@section('title', __('role-permession::messages.roles.title'))
+
+@section('content')
+    {{-- page body --}}
+@endsection
+```
+
 You can change the layout at any time in `config/role-permession.php`:
 
 ```php

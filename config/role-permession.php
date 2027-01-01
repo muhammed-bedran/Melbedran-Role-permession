@@ -90,8 +90,14 @@ return [
     |
     | Plug the UI into any dashboard layout in your project:
     |
+    | Set ui.layout and the pages will extend it automatically.
+    | If you publish the Blade files, you can also write:
+    |    @extends('layouts.dashboard.index')
+    |    @section('title', '...')
+    |    @section('content') ... @endsection
+    |
     | 1) Traditional Blade @extends layout (AdminLTE, Metronic, Bootstrap, custom):
-    |    'layout' => 'layouts.admin',
+    |    'layout' => 'layouts.dashboard.index',
     |    'layout_type' => 'extends',
     |    'section' => 'content',
     |    'title_section' => 'title',

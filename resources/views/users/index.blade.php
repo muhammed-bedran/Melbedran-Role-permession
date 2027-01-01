@@ -1,15 +1,27 @@
-@extends(config('role-permession.ui.layout_type', 'extends') === 'component'
-    ? 'role-permession::layouts.component-wrapper'
-    : 'role-permession::layouts.extends-wrapper')
+@php
+    $rpPageTitle = __('role-permession::messages.users.title');
+    $rpLayoutType = config('role-permession.ui.layout_type', 'extends');
+    $rpLayout = $rpLayoutType === 'component'
+        ? 'role-permession::layouts.component-wrapper'
+        : config('role-permession.ui.layout', 'role-permession::layouts.ui');
+    $rpSection = config('role-permession.ui.section', 'content') ?: 'content';
+    $rpTitleSection = config('role-permession.ui.title_section', 'title');
+    $namePrefix = config('role-permession.ui.route_name_prefix', 'role-permession.');
+    $nameColumn = $nameColumn ?? 'name';
+    $emailColumn = $emailColumn ?? 'email';
+    $canCreateUsers = ($canCreate ?? false) || \Illuminate\Support\Facades\Route::has($namePrefix.'users.create');
+@endphp
 
-@section('rp_title', __('role-permession::messages.users.title'))
+@extends($rpLayout)
 
-@section('rp_content')
-    @php
-        $namePrefix = config('role-permession.ui.route_name_prefix', 'role-permession.');
-        $nameColumn = $nameColumn ?? 'name';
-        $emailColumn = $emailColumn ?? 'email';
-    @endphp
+@section('rp_title', $rpPageTitle)
+
+@if ($rpLayoutType !== 'component' && $rpTitleSection)
+    @section($rpTitleSection, $rpPageTitle)
+@endif
+
+@section($rpSection)
+    @include('role-permession::partials.frame-start')
 
     <div class="rp-card">
         <div class="rp-card-head">
@@ -26,7 +38,7 @@
                         {{ __('role-permession::messages.actions.search') }}
                     </button>
                 </form>
-                @if ($canCreate ?? false)
+                @if ($canCreateUsers)
                     <a class="rp-btn rp-btn-primary" href="{{ route($namePrefix.'users.create') }}">
                         {{ __('role-permession::messages.users.new') }}
                     </a>
@@ -92,4 +104,5 @@
             </div>
         @endif
     </div>
+    @include('role-permession::partials.frame-end')
 @endsection
