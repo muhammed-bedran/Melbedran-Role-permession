@@ -4,7 +4,92 @@ Composer: **`melbedran/role-permession`**
 
 Laravel package for **roles & abilities** (Gates + Blade + Vue/Inertia) with a built-in, translatable admin UI that plugs into any dashboard layout.
 
+Packagist: https://packagist.org/packages/melbedran/role-permession
+
 **Requirements:** PHP `^8.2` · Laravel `11` or `12`
+
+---
+
+## تعليمات التشغيل
+
+هذه الخطوات تُنفَّذ داخل **مشروع Laravel** الذي تريد استخدام الباكج فيه، وليس داخل مجلد الباكج نفسه.
+
+### 1) تثبيت الباكج
+
+```bash
+composer require melbedran/role-permession
+php artisan melbedran-role-permession:install --migrate
+```
+
+أثناء التثبيت سيُطلب منك اختيار الـ layout الخاص بلوحة التحكم. اضغط Enter لاستخدام الواجهة الجاهزة، أو حدّد الـ layout مباشرة:
+
+```bash
+# لوحة تحكم تستخدم @extends (AdminLTE, Metronic, Bootstrap, أو layout مخصص)
+php artisan melbedran-role-permession:install --migrate --layout=layouts.admin --section=content --title-section=title
+
+# لوحة تحكم تستخدم Blade Component مثل Breeze / Jetstream
+php artisan melbedran-role-permession:install --migrate --layout=app-layout --layout-type=component --header-slot=header
+```
+
+### 2) تجهيز موديل المستخدم
+
+أضف `HasRoles` إلى موديل `User`:
+
+```php
+use Melbedran\RolePermession\Concerns\HasRoles;
+
+class User extends Authenticatable
+{
+    use HasRoles;
+}
+```
+
+### 3) عمود المدير العام
+
+أضف عمود `super_admin` من نوع boolean إلى جدول `users` (أو غيّر الاسم من `super_admin_column` في الإعدادات):
+
+```php
+Schema::table('users', function (Blueprint $table) {
+    $table->boolean('super_admin')->default(false);
+});
+```
+
+ثم:
+
+```bash
+php artisan migrate
+```
+
+اجعل مستخدمك الأول `super_admin = 1` حتى يستطيع فتح صفحات الأدوار.
+
+### 4) إعداد الصلاحيات
+
+عدّل قائمة الصلاحيات في `config/role-permession.php`:
+
+```php
+'abilities' => [
+    'posts.view' => ['en' => 'View Posts', 'ar' => 'عرض المقالات'],
+    'posts.create' => ['en' => 'Create Posts', 'ar' => 'إنشاء المقالات'],
+    'posts.update' => ['en' => 'Update Posts', 'ar' => 'تعديل المقالات'],
+    'posts.delete' => ['en' => 'Delete Posts', 'ar' => 'حذف المقالات'],
+],
+```
+
+أبقِ صلاحيات إدارة الأدوار كما هي إن أردت استخدام الواجهة:
+
+- `roles.view`
+- `roles.create`
+- `roles.update`
+- `roles.delete`
+
+### 5) تشغيل الصفحات
+
+بعد تسجيل الدخول:
+
+- الأدوار: **`/admin/roles`**
+- تعيين الأدوار للمستخدمين: **`/admin/roles/users`**
+
+الصفحات تتبع لغة المشروع الحالية (`app()->getLocale()`)، وتدعم العربية والإنجليزية.
 
 ---
 
@@ -13,8 +98,7 @@ Laravel package for **roles & abilities** (Gates + Blade + Vue/Inertia) with a b
 Run these commands in your Laravel project root:
 
 ```bash
-composer config repositories.melbedran-role-permession vcs https://github.com/muhammed-bedran/Melbedran-Role-permession.git
-composer require melbedran/role-permession:^1.2
+composer require melbedran/role-permession
 php artisan melbedran-role-permession:install --migrate
 ```
 
