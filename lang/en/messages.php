@@ -2,11 +2,12 @@
 
 return [
     'brand_title' => 'Role Permissions',
-    'brand_subtitle' => 'Manage roles & abilities',
+    'brand_subtitle' => 'Manage roles, users & abilities',
 
     'nav' => [
         'roles' => 'Roles',
-        'assign_users' => 'Assign users',
+        'users' => 'Users',
+        'assign_users' => 'Users',
     ],
 
     'roles' => [
@@ -33,14 +34,33 @@ return [
     ],
 
     'users' => [
-        'title' => 'Assign users',
-        'heading' => 'Assign roles to users',
+        'title' => 'Users',
+        'heading' => 'Users',
+        'new' => 'New user',
+        'create_title' => 'Create user',
+        'create_button' => 'Create user',
+        'edit_title' => 'Edit user',
+        'edit_heading' => 'Edit user: :name',
         'search_placeholder' => 'Search name or email',
         'empty' => 'No users found.',
         'user' => 'User',
+        'name' => 'Name',
+        'name_placeholder' => 'e.g. Sara Ahmed',
+        'email' => 'Email',
+        'email_placeholder' => 'user@example.com',
+        'password' => 'Password',
+        'password_placeholder' => 'At least 8 characters',
+        'password_optional' => 'Leave blank to keep the current password',
+        'password_confirmation' => 'Confirm password',
+        'super_admin' => 'Super admin',
         'roles' => 'Roles',
+        'roles_help' => 'Select one or more roles for this user.',
         'no_roles' => 'No roles yet',
-        'updated' => 'User roles updated successfully.',
+        'confirm_delete' => 'Delete this user?',
+        'cannot_delete_self' => 'You cannot delete your own account.',
+        'created' => 'User created successfully.',
+        'updated' => 'User updated successfully.',
+        'deleted' => 'User deleted successfully.',
         'missing_trait' => 'User model must use the HasRoles trait.',
     ],
 

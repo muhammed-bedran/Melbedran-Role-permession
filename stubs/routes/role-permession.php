@@ -1,7 +1,7 @@
 <?php
 
 use App\Http\Controllers\RolePermession\RoleController;
-use App\Http\Controllers\RolePermession\UserRoleController;
+use App\Http\Controllers\RolePermession\UserController;
 use Illuminate\Support\Facades\Route;
 
 $prefix = config('role-permession.ui.prefix', 'admin/roles');
@@ -12,8 +12,12 @@ Route::middleware($middleware)
     ->prefix($prefix)
     ->name($namePrefix)
     ->group(function () {
-        Route::get('/users', [UserRoleController::class, 'index'])->name('users.index');
-        Route::put('/users/{user}', [UserRoleController::class, 'update'])->name('users.update');
+        Route::get('/users', [UserController::class, 'index'])->name('users.index');
+        Route::get('/users/create', [UserController::class, 'create'])->name('users.create');
+        Route::post('/users', [UserController::class, 'store'])->name('users.store');
+        Route::get('/users/{user}/edit', [UserController::class, 'edit'])->name('users.edit');
+        Route::put('/users/{user}', [UserController::class, 'update'])->name('users.update');
+        Route::delete('/users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
 
         Route::get('/', [RoleController::class, 'index'])->name('roles.index');
         Route::get('/create', [RoleController::class, 'create'])->name('roles.create');

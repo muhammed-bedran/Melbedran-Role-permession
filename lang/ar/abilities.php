@@ -3,6 +3,7 @@
 return [
     'groups' => [
         'roles' => 'الأدوار',
+        'users' => 'المستخدمون',
         'general' => 'عام',
     ],
 
@@ -11,5 +12,9 @@ return [
         'roles.create' => 'إنشاء الأدوار',
         'roles.update' => 'تعديل الأدوار',
         'roles.delete' => 'حذف الأدوار',
+        'users.view' => 'عرض المستخدمين',
+        'users.create' => 'إنشاء المستخدمين',
+        'users.update' => 'تعديل المستخدمين',
+        'users.delete' => 'حذف المستخدمين',
     ],
 ];

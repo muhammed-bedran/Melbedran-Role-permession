@@ -20,6 +20,21 @@ return [
         'roles.create' => 'Create Roles',
         'roles.update' => 'Update Roles',
         'roles.delete' => 'Delete Roles',
+        'users.view' => 'View Users',
+        'users.create' => 'Create Users',
+        'users.update' => 'Update Users',
+        'users.delete' => 'Delete Users',
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | User model columns used by the users CRUD screens
+    |--------------------------------------------------------------------------
+    */
+    'user_fields' => [
+        'name' => 'name',
+        'email' => 'email',
+        'password' => 'password',
     ],
 
     /*

@@ -29,7 +29,7 @@
                     </a>
                     <a href="{{ route($rpNamePrefix.'users.index') }}"
                        class="{{ request()->routeIs($rpNamePrefix.'users.*') ? 'is-active' : '' }}">
-                        {{ __('role-permession::messages.nav.assign_users') }}
+                        {{ __('role-permession::messages.nav.users') }}
                     </a>
                 </nav>
             </header>

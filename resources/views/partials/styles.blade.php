@@ -95,6 +95,8 @@
     .rp-root .rp-field { margin-bottom: 18px; }
     .rp-root .rp-field > label { display: block; font-weight: 600; margin-bottom: 6px; }
     .rp-root .rp-field input[type="text"],
+    .rp-root .rp-field input[type="email"],
+    .rp-root .rp-field input[type="password"],
     .rp-root .rp-search input[type="search"] {
         width: 100%; max-width: 420px; padding: 10px 12px;
         border: 1px solid var(--rp-line); border-radius: 10px; font: inherit;

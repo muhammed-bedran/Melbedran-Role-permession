@@ -5,22 +5,33 @@
 @section('rp_title', __('role-permession::messages.users.title'))
 
 @section('rp_content')
-    @php $namePrefix = config('role-permession.ui.route_name_prefix', 'role-permession.'); @endphp
+    @php
+        $namePrefix = config('role-permession.ui.route_name_prefix', 'role-permession.');
+        $nameColumn = $nameColumn ?? 'name';
+        $emailColumn = $emailColumn ?? 'email';
+    @endphp
 
     <div class="rp-card">
         <div class="rp-card-head">
             <h1>{{ __('role-permession::messages.users.heading') }}</h1>
-            <form method="GET" action="{{ route($namePrefix.'users.index') }}" class="rp-search">
-                <input
-                    type="search"
-                    name="q"
-                    value="{{ $q }}"
-                    placeholder="{{ __('role-permession::messages.users.search_placeholder') }}"
-                >
-                <button type="submit" class="rp-btn rp-btn-secondary">
-                    {{ __('role-permession::messages.actions.search') }}
-                </button>
-            </form>
+            <div class="rp-actions">
+                <form method="GET" action="{{ route($namePrefix.'users.index') }}" class="rp-search">
+                    <input
+                        type="search"
+                        name="q"
+                        value="{{ $q }}"
+                        placeholder="{{ __('role-permession::messages.users.search_placeholder') }}"
+                    >
+                    <button type="submit" class="rp-btn rp-btn-secondary">
+                        {{ __('role-permession::messages.actions.search') }}
+                    </button>
+                </form>
+                @if ($canCreate ?? false)
+                    <a class="rp-btn rp-btn-primary" href="{{ route($namePrefix.'users.create') }}">
+                        {{ __('role-permession::messages.users.new') }}
+                    </a>
+                @endif
+            </div>
         </div>
 
         @if ($users->isEmpty())
@@ -38,38 +49,38 @@
                     @foreach ($users as $user)
                         <tr>
                             <td>
-                                <strong>{{ $user->name ?? ('#'.$user->getKey()) }}</strong>
-                                @if (! empty($user->email))
-                                    <div style="color:var(--rp-muted);font-size:0.85rem;">{{ $user->email }}</div>
+                                <strong>{{ $user->{$nameColumn} ?? ('#'.$user->getKey()) }}</strong>
+                                @if (! empty($user->{$emailColumn}))
+                                    <div style="color:var(--rp-muted);font-size:0.85rem;">{{ $user->{$emailColumn} }}</div>
                                 @endif
                             </td>
                             <td>
-                                <form method="POST" action="{{ route($namePrefix.'users.update', $user->getKey()) }}" id="user-roles-{{ $user->getKey() }}">
-                                    @csrf
-                                    @method('PUT')
-                                    <div style="display:flex;flex-wrap:wrap;gap:8px;">
-                                        @forelse ($roles as $role)
-                                            <label class="rp-choice" style="padding:6px 10px;">
-                                                <input
-                                                    type="checkbox"
-                                                    name="roles[]"
-                                                    value="{{ $role->id }}"
-                                                    @checked($user->roles->contains('id', $role->id))
-                                                >
-                                                {{ $role->translatedName() }}
-                                            </label>
-                                        @empty
-                                            <span class="rp-chip">{{ __('role-permession::messages.users.no_roles') }}</span>
-                                        @endforelse
-                                    </div>
-                                </form>
+                                @forelse ($user->roles as $role)
+                                    <span class="rp-chip">{{ $role->translatedName() }}</span>
+                                @empty
+                                    <span class="rp-chip">{{ __('role-permession::messages.users.no_roles') }}</span>
+                                @endforelse
                             </td>
                             <td>
-                                @if ($roles->isNotEmpty())
-                                    <button type="submit" form="user-roles-{{ $user->getKey() }}" class="rp-btn rp-btn-primary rp-btn-sm">
-                                        {{ __('role-permession::messages.actions.save') }}
-                                    </button>
-                                @endif
+                                <div class="rp-actions">
+                                    @if ($canUpdate ?? false)
+                                        <a class="rp-btn rp-btn-secondary rp-btn-sm"
+                                           href="{{ route($namePrefix.'users.edit', $user->getKey()) }}">
+                                            {{ __('role-permession::messages.actions.edit') }}
+                                        </a>
+                                    @endif
+                                    @if (($canDelete ?? false) && (string) auth()->id() !== (string) $user->getKey())
+                                        <form method="POST"
+                                              action="{{ route($namePrefix.'users.destroy', $user->getKey()) }}"
+                                              onsubmit="return confirm({{ \Illuminate\Support\Js::from(__('role-permession::messages.users.confirm_delete')) }})">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="rp-btn rp-btn-danger rp-btn-sm">
+                                                {{ __('role-permession::messages.actions.delete') }}
+                                            </button>
+                                        </form>
+                                    @endif
+                                </div>
                             </td>
                         </tr>
                     @endforeach

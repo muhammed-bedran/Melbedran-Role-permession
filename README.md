@@ -75,19 +75,20 @@ php artisan migrate
 ],
 ```
 
-أبقِ صلاحيات إدارة الأدوار كما هي إن أردت استخدام الواجهة:
+أبقِ صلاحيات إدارة الأدوار والمستخدمين كما هي إن أردت استخدام الواجهة:
 
-- `roles.view`
-- `roles.create`
-- `roles.update`
-- `roles.delete`
+- `roles.view` / `roles.create` / `roles.update` / `roles.delete`
+- `users.view` / `users.create` / `users.update` / `users.delete`
 
 ### 5) تشغيل الصفحات
 
 بعد تسجيل الدخول:
 
 - الأدوار: **`/admin/roles`**
-- تعيين الأدوار للمستخدمين: **`/admin/roles/users`**
+- المستخدمون: **`/admin/roles/users`**
+- إضافة مستخدم: **`/admin/roles/users/create`**
+
+من صفحات المستخدمين يمكن إنشاء مستخدم، تعديله، حذفه، وتعيين أدواره.
 
 الصفحات تتبع لغة المشروع الحالية (`app()->getLocale()`)، وتدعم العربية والإنجليزية.
 
@@ -140,6 +141,7 @@ class User extends Authenticatable
 2. Add a `super_admin` boolean column on `users` (or change `super_admin_column` in config).
 3. Edit abilities and UI layout in `config/role-permession.php`.
 4. Open the UI: **`/admin/roles`**
+5. Manage users and assign roles: **`/admin/roles/users`**
 
 ### Update
 
@@ -160,9 +162,10 @@ composer remove melbedran/role-permession
 ## Admin UI & Custom Dashboard Layout
 
 - **Roles:** `/admin/roles`
-- **Assign users:** `/admin/roles/users`
+- **Users CRUD:** `/admin/roles/users`
+- **Create user:** `/admin/roles/users/create`
 
-Requires `auth` + `super_admin`, or abilities: `roles.view`, `roles.create`, `roles.update`, `roles.delete`.
+Requires `auth` + `super_admin`, or abilities: `roles.view`, `roles.create`, `roles.update`, `roles.delete`, `users.view`, `users.create`, `users.update`, `users.delete`.
 
 You can change the layout at any time in `config/role-permession.php`:
 
