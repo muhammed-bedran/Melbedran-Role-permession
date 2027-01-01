@@ -24,16 +24,18 @@ php artisan melbedran-role-permession:install --migrate
 أثناء التثبيت سيُطلب منك اختيار الـ layout الخاص بلوحة التحكم. اضغط Enter لاستخدام الواجهة الجاهزة، أو حدّد الـ layout مباشرة:
 
 ```bash
-# لوحة تحكم تستخدم @extends (AdminLTE, Metronic, Bootstrap, أو layout مخصص)
-php artisan melbedran-role-permession:install --migrate --layout=layouts.admin --section=content --title-section=title
+# لوحة تحكم تستخدم @extends مثل AdminLTE أو layout مخصص
+php artisan melbedran-role-permession:install --migrate --layout=layouts.dashboard.index --section=content --title-section=title
 
 # لوحة تحكم تستخدم Blade Component مثل Breeze / Jetstream
 php artisan melbedran-role-permession:install --migrate --layout=app-layout --layout-type=component --header-slot=header
 ```
 
+بعد ضبط `ui.layout` تأخذ كل صفحات الأدوار والمستخدمين هذا الـ layout تلقائياً.
+
 ### 2) تجهيز موديل المستخدم
 
-أضف `HasRoles` إلى موديل `User`:
+أضف `HasRoles` إلى موديل `User`، وأبقِ `super_admin` ضمن الحقول القابلة للتعبئة:
 
 ```php
 use Melbedran\RolePermession\Concerns\HasRoles;
@@ -41,12 +43,19 @@ use Melbedran\RolePermession\Concerns\HasRoles;
 class User extends Authenticatable
 {
     use HasRoles;
+
+    protected $fillable = [
+        'name',
+        'email',
+        'password',
+        'super_admin',
+    ];
 }
 ```
 
 ### 3) عمود المدير العام
 
-أضف عمود `super_admin` من نوع boolean إلى جدول `users` (أو غيّر الاسم من `super_admin_column` في الإعدادات):
+أضف عمود `super_admin` من نوع boolean إلى جدول `users` إذا لم يكن موجوداً (أو غيّر الاسم من `super_admin_column` في الإعدادات):
 
 ```php
 Schema::table('users', function (Blueprint $table) {
@@ -60,9 +69,36 @@ Schema::table('users', function (Blueprint $table) {
 php artisan migrate
 ```
 
-اجعل مستخدمك الأول `super_admin = 1` حتى يستطيع فتح صفحات الأدوار.
+اجعل مستخدمك الأول `super_admin = 1` حتى يستطيع فتح صفحات الإدارة.
 
-### 4) إعداد الصلاحيات
+### 4) الـ layout
+
+الصفحات تقرأ الـ layout من `config/role-permession.php`:
+
+```php
+'ui' => [
+    'layout' => 'layouts.dashboard.index',
+    'layout_type' => 'extends',
+    'section' => 'content',
+    'title_section' => 'title',
+],
+```
+
+إذا نشرت ملفات Blade وأردت تحديد الـ layout يدوياً، استخدم نفس أسماء الـ sections التي يعرضها layout لوحة التحكم:
+
+```blade
+@extends('layouts.dashboard.index')
+
+@section('title', __('role-permession::messages.roles.title'))
+
+@section('content')
+    {{-- محتوى الصفحة --}}
+@endsection
+```
+
+ضع محتوى الصفحة داخل `@section('content')` إذا كان الـ layout يعرض `@yield('content')`.
+
+### 5) إعداد الصلاحيات
 
 عدّل قائمة الصلاحيات في `config/role-permession.php`:
 
@@ -80,17 +116,44 @@ php artisan migrate
 - `roles.view` / `roles.create` / `roles.update` / `roles.delete`
 - `users.view` / `users.create` / `users.update` / `users.delete`
 
-### 5) تشغيل الصفحات
+### 6) تشغيل الصفحات
 
 بعد تسجيل الدخول:
 
-- الأدوار: **`/admin/roles`**
-- المستخدمون: **`/admin/roles/users`**
-- إضافة مستخدم: **`/admin/roles/users/create`**
+| الصفحة | الرابط | اسم الراوت |
+|---|---|---|
+| الأدوار | `/admin/roles` | `role-permession.roles.index` |
+| إنشاء دور | `/admin/roles/create` | `role-permession.roles.create` |
+| المستخدمون | `/admin/roles/users` | `role-permession.users.index` |
+| إضافة مستخدم | `/admin/roles/users/create` | `role-permession.users.create` |
+| تعديل مستخدم | `/admin/roles/users/{user}/edit` | `role-permession.users.edit` |
 
-من صفحات المستخدمين يمكن إنشاء مستخدم، تعديله، حذفه، وتعيين أدواره.
+من صفحة المستخدمين يظهر زر **مستخدم جديد**. يمكن إنشاء مستخدم، تعديله، حذفه، وتعيين أدواره.
 
 الصفحات تتبع لغة المشروع الحالية (`app()->getLocale()`)، وتدعم العربية والإنجليزية.
+
+### 7) الملفات التي تُنشر داخل المشروع
+
+- `config/role-permession.php`
+- `routes/role-permession.php`
+- `app/Http/Controllers/RolePermession/*`
+- `resources/views/vendor/role-permession/*`
+- `lang/vendor/role-permession/*`
+- `resources/js/vendor/melbedran-role-permession/*`
+- `database/migrations/*mrp_*`
+
+### 8) التحديث لاحقاً
+
+```bash
+composer update melbedran/role-permession
+php artisan view:clear
+```
+
+استخدم الأمر التالي فقط إذا أردت استبدال الملفات المنشورة:
+
+```bash
+php artisan melbedran-role-permession:install --force
+```
 
 ---
 
@@ -107,11 +170,13 @@ During interactive install, the command asks which Blade layout you want to wrap
 
 ```bash
 # Traditional @extends dashboard layout (AdminLTE, Metronic, Bootstrap, custom)
-php artisan melbedran-role-permession:install --migrate --layout=layouts.admin --section=content --title-section=title
+php artisan melbedran-role-permession:install --migrate --layout=layouts.dashboard.index --section=content --title-section=title
 
 # Blade component layout (Breeze / Jetstream <x-app-layout>)
 php artisan melbedran-role-permession:install --migrate --layout=app-layout --layout-type=component --header-slot=header
 ```
+
+After `ui.layout` is set, every roles and users page extends that layout automatically.
 
 ### What gets published
 
@@ -127,7 +192,7 @@ php artisan melbedran-role-permession:install --migrate --layout=app-layout --la
 
 ### After install
 
-1. Add `HasRoles` to your User model:
+1. Add `HasRoles` to your User model and keep `super_admin` fillable:
 
 ```php
 use Melbedran\RolePermession\Concerns\HasRoles;
@@ -135,18 +200,33 @@ use Melbedran\RolePermession\Concerns\HasRoles;
 class User extends Authenticatable
 {
     use HasRoles;
+
+    protected $fillable = [
+        'name',
+        'email',
+        'password',
+        'super_admin',
+    ];
 }
 ```
 
-2. Add a `super_admin` boolean column on `users` (or change `super_admin_column` in config).
-3. Edit abilities and UI layout in `config/role-permession.php`.
-4. Open the UI: **`/admin/roles`**
-5. Manage users and assign roles: **`/admin/roles/users`**
+2. Add a `super_admin` boolean column on `users` if it does not exist (or change `super_admin_column` in config).
+3. Set the first admin user to `super_admin = 1`.
+4. Edit abilities and UI layout in `config/role-permession.php`.
+5. Open the UI: **`/admin/roles`**
+6. Manage users: **`/admin/roles/users`**
+7. Create a user: **`/admin/roles/users/create`**
 
 ### Update
 
 ```bash
 composer update melbedran/role-permession
+php artisan view:clear
+```
+
+Overwrite published files only when you intend to replace local customizations:
+
+```bash
 php artisan melbedran-role-permession:install --force
 ```
 
@@ -189,17 +269,34 @@ You can change the layout at any time in `config/role-permession.php`:
     'prefix' => 'admin/roles',
     'middleware' => ['web', 'auth'],
     'route_name_prefix' => 'role-permession.',
-    'layout' => 'layouts.admin',       // Any @extends view or Blade component
-    'layout_type' => 'extends',        // 'extends' or 'component'
-    'section' => 'content',            // @section name in your dashboard layout
-    'title_section' => 'title',        // Title @section name (null to disable)
-    'header_slot' => null,             // Optional slot name for component layouts
-    'styles_stack' => null,            // Optional @push stack name (e.g. 'styles')
-    'include_styles' => true,          // Scoped .rp-root styles (set false to use your own CSS)
-    'show_header' => true,             // Show/hide top nav bar (Roles / Assign users)
+    'layout' => 'layouts.dashboard.index', // Any @extends view or Blade component
+    'layout_type' => 'extends',            // 'extends' or 'component'
+    'section' => 'content',                // @section name in your dashboard layout
+    'title_section' => 'title',            // Title @section name (null to disable)
+    'header_slot' => null,                 // Optional slot name for component layouts
+    'styles_stack' => null,                // Optional @push stack name (e.g. 'styles')
+    'include_styles' => true,              // Scoped .rp-root styles (set false to use your own CSS)
+    'show_header' => true,                 // Show/hide top nav bar (Roles / Users)
     'rtl_locales' => ['ar', 'fa', 'he', 'ur'],
 ],
 ```
+
+### Route names
+
+| Action | Route name |
+|---|---|
+| Roles list | `role-permession.roles.index` |
+| Create role | `role-permession.roles.create` |
+| Store role | `role-permession.roles.store` |
+| Edit role | `role-permession.roles.edit` |
+| Update role | `role-permession.roles.update` |
+| Delete role | `role-permession.roles.destroy` |
+| Users list | `role-permession.users.index` |
+| Create user | `role-permession.users.create` |
+| Store user | `role-permession.users.store` |
+| Edit user | `role-permession.users.edit` |
+| Update user | `role-permession.users.update` |
+| Delete user | `role-permession.users.destroy` |
 
 ---
 
